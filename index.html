@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>like we used to</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 20px 10px 40px;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #ffffff;
+    display: flex;
+    justify-content: center;
+  }
+
+  .page {
+    width: 100%;
+    max-width: 1200px;
+    color: #000;
+  }
+
+  /* HEADER */
+  .site-header {
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .site-title {
+    font-size: 24px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin: 0;
+  }
+
+  .site-subtitle {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: #444;
+  }
+
+  /* TOOLBAR (SEARCH + SUBMIT) */
+  .toolbar {
+    margin: 20px 0 16px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .search-input {
+    width: 260px;
+    max-width: 100%;
+    padding: 6px 8px;
+    border: 2px solid #000;
+    font-size: 14px;
+  }
+
+  .toolbar-button {
+    padding: 6px 14px;
+    border: 2px solid #000;
+    background: #f0f0f0;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  /* POSTS GRID */
+  .posts-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    margin-bottom: 10px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 260px));
+    gap: 16px;
+    justify-content: center;
+  }
+
+  .post-card {
+    position: relative;
+    border: 3px solid #000;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    width: 260px;
+    min-height: 260px;
+  }
+
+  .post-header,
+  .post-footer {
+    padding: 4px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    border-bottom: 3px solid #000;
+    display: flex;
+    align-items: center;
+  }
+
+  .post-footer {
+    border-top: 3px solid #000;
+    border-bottom: none;
+    justify-content: space-between;
+    margin-top: auto;
+  }
+
+  .post-body {
+    padding: 10px;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .post-image {
+    width: 100%;
+    max-height: 140px;
+    object-fit: cover;
+    margin-bottom: 8px;
+    border: 2px solid #000;
+  }
+
+  .song-link {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 12px;
+    text-decoration: none;
+    color: inherit;
+    font-weight: 600;
+  }
+
+  .song-embed {
+    margin-top: 6px;
+  }
+
+  .song-embed iframe {
+    border: 0;
+    width: 100%;
+  }
+
+  /* DELETE BUTTON (ADMIN) */
+  .delete-btn {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    border: none;
+    background: rgba(255,255,255,0.8);
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    font-size: 12px;
+    line-height: 16px;
+    text-align: center;
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  /* MODAL (SUBMIT & ADMIN) */
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+    z-index: 100;
+  }
+
+  .modal.show {
+    display: flex;
+  }
+
+  .modal-inner {
+    background: #ffffff;
+    border: 3px solid #000;
+    max-width: 720px;
+    width: calc(100% - 40px);
+    padding: 14px;
+    position: relative;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-close {
+    position: absolute;
+    right: 10px;
+    top: 6px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .modal-title {
+    text-align: center;
+    font-size: 20px;
+    margin-bottom: 10px;
+  }
+
+  .submit-layout {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  /* SUBMIT CARD (SOL) */
+  .submit-card {
+    border: 3px solid #000;
+    background: #000;
+    width: 300px;
+    height: 340px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .submit-header {
+    border-bottom: 3px solid #000;
+    background: #fff;
+    padding: 4px 6px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+  }
+
+  .submit-header span {
+    margin-right: 4px;
+  }
+
+  .submit-to {
+    border: none;
+    border-bottom: 1px solid #000;
+    outline: none;
+    font-size: 12px;
+    flex: 1;
+  }
+
+  .submit-mail {
+    width: 22px;
+    height: 16px;
+    border: 2px solid #000;
+    margin-left: 4px;
+  }
+
+  .submit-body {
+    flex: 1;
+    padding: 10px;
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    color: #f5f5f5;
+    position: relative;
+  }
+
+  .submit-message {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: 18px;
+    outline: none;
+    resize: none;
+  }
+
+  .submit-message::placeholder {
+    color: #888;
+  }
+
+  .submit-footer {
+    border-top: 3px solid #000;
+    background: #fff;
+    padding: 4px 6px;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    text-transform: uppercase;
+  }
+
+  .small-label {
+    font-size: 11px;
+    margin: 4px 0 2px;
+    color: inherit;
+  }
+
+  .small-input {
+    border: none;
+    border-top: 1px solid #222;
+    padding-top: 4px;
+    font-size: 11px;
+    background: transparent;
+    color: inherit;
+    outline: none;
+    margin-bottom: 4px;
+  }
+
+  .photo-input {
+    font-size: 11px;
+    color: inherit;
+  }
+
+  .preview-mini {
+    width: 100%;
+    height: 60px;
+    object-fit: cover;
+    margin-top: 4px;
+    border: 1px solid #ccc;
+    display: none;
+  }
+
+  /* Honeypot (bot tuzağı) */
+  .hp-input {
+    position: absolute;
+    left: -9999px;
+    opacity: 0;
+    height: 0;
+    width: 0;
+    pointer-events: none;
+  }
+
+  /* PALETTE (SAĞ) */
+  .palette-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .color-palette {
+    display: grid;
+    grid-template-columns: repeat(4, 26px);
+    gap: 6px;
+    border: 3px solid #000;
+    padding: 6px;
+    background: #fff;
+  }
+
+  .color-swatch {
+    width: 26px;
+    height: 26px;
+    border: 2px solid #000;
+    cursor: pointer;
+  }
+
+  .submit-main-btn {
+    border: 2px solid #000;
+    background: #f0f0f0;
+    padding: 6px 18px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  /* ADMIN BUTTON */
+  .admin-button {
+    position: fixed;
+    right: 10px;
+    bottom: 10px;
+    font-size: 10px;
+    padding: 4px 8px;
+    border: 1px solid #000;
+    background: #f7f7f7;
+    cursor: pointer;
+    z-index: 50;
+    opacity: 0.6;
+  }
+
+  .admin-button:hover {
+    opacity: 1;
+  }
+
+  /* ADMIN PANEL İÇERİĞİ */
+  .admin-content {
+    font-size: 13px;
+  }
+
+  .admin-stats {
+    margin-bottom: 10px;
+  }
+
+  .admin-post-item {
+    border-top: 1px solid #ddd;
+    padding: 4px 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .admin-post-text {
+    flex: 1;
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .admin-post-delete {
+    font-size: 10px;
+    padding: 2px 6px;
+    border: 1px solid #000;
+    background: #f5f5f5;
+    cursor: pointer;
+  }
+
+  @media (max-width: 700px) {
+    .toolbar {
+      flex-direction: column;
+      align-items: center;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <!-- HEADER -->
+    <div class="site-header">
+      <h1 class="site-title">like we used to</h1>
+      <p class="site-subtitle">write something you never got to say</p>
+    </div>
+
+    <!-- TOOLBAR -->
+    <div class="toolbar">
+      <input
+        id="searchInput"
+        class="search-input"
+        placeholder="Search a name..."
+      />
+      <button id="openSubmit" class="toolbar-button">Submit a Post</button>
+    </div>
+
+    <!-- POSTS -->
+    <p class="posts-title">recent posts</p>
+    <div id="postsGrid" class="grid"></div>
+  </div>
+
+  <!-- ADMIN BUTTON (KÖŞEDE, SADECE SEN BİLİYORSUN GİBİ) -->
+  <button id="adminOpen" class="admin-button">admin</button>
+
+  <!-- SUBMIT MODAL -->
+  <div id="submitModal" class="modal">
+    <div class="modal-inner">
+      <div class="modal-close" id="closeModal">✕</div>
+      <h2 class="modal-title">Submit a Post</h2>
+
+      <div class="submit-layout">
+        <!-- LEFT: CARD -->
+        <div class="submit-card">
+          <div class="submit-header">
+            <span>ABC</span>
+            <span>To:</span>
+            <input
+              id="toInput"
+              class="submit-to"
+              placeholder="Enter name"
+            />
+            <div class="submit-mail"></div>
+          </div>
+
+          <div class="submit-body" id="submitBody">
+            <textarea
+              id="messageInput"
+              class="submit-message"
+              placeholder="Type your message here..."
+            ></textarea>
+
+            <div class="small-label">Song link (optional)</div>
+            <input
+              id="songInput"
+              class="small-input"
+              placeholder="Spotify / YouTube link"
+            />
+
+            <div class="small-label">Attach a photo (optional)</div>
+            <input id="photoInput" type="file" class="photo-input" accept="image/*" />
+            <img id="previewMini" class="preview-mini" />
+
+            <!-- Honeypot input (botlar doldurursa post iptal) -->
+            <input id="hpInput" type="text" class="hp-input" autocomplete="off" />
+          </div>
+
+          <div class="submit-footer">
+            <span>Send</span>
+            <span>#likewusedto</span>
+            <span>Back</span>
+          </div>
+        </div>
+
+        <!-- RIGHT: PALETTE + BUTTON -->
+        <div class="palette-wrapper">
+          <div id="palette" class="color-palette"></div>
+          <button id="sendBtn" class="submit-main-btn">Submit your message</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN MODAL -->
+  <div id="adminModal" class="modal">
+    <div class="modal-inner">
+      <div class="modal-close" id="adminClose">✕</div>
+      <h2 class="modal-title">Admin Panel</h2>
+      <div class="admin-content">
+        <div class="admin-stats">
+          <p id="visitStats">Total visits: ...</p>
+          <p id="postStats">Total posts: ...</p>
+        </div>
+        <h3 style="font-size:13px; margin:8px 0;">Recent posts</h3>
+        <div id="adminPosts"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIREBASE -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+  <script>
+    // 🔥 FIREBASE CONFIG (seninki)
+    const firebaseConfig = {
+      apiKey: "AIzaSyA58Wum7TM5bT-WSvJQGNnmkgVLe5EXwf8",
+      authDomain: "you-never-knew.firebaseapp.com",
+      projectId: "you-never-knew",
+      storageBucket: "you-never-knew.firebasestorage.app",
+      messagingSenderId: "156304444010",
+      appId: "1:156304444010:web:d43537f346f0590dbd1813",
+      measurementId: "G-R949Z9G7KE"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // 🌥️ CLOUDINARY (senin bilgilerin)
+    const CLOUD_NAME = "dphwjnxn3";
+    const UPLOAD_PRESET = "likeweusedto";
+
+    // ELEMENTLER
+    const postsGrid   = document.getElementById("postsGrid");
+    const searchInput = document.getElementById("searchInput");
+    const openSubmit  = document.getElementById("openSubmit");
+    const submitModal = document.getElementById("submitModal");
+    const closeModal  = document.getElementById("closeModal");
+
+    const toInput      = document.getElementById("toInput");
+    const messageInput = document.getElementById("messageInput");
+    const songInput    = document.getElementById("songInput");
+    const photoInput   = document.getElementById("photoInput");
+    const previewMini  = document.getElementById("previewMini");
+    const submitBody   = document.getElementById("submitBody");
+    const paletteEl    = document.getElementById("palette");
+    const sendBtn      = document.getElementById("sendBtn");
+    const hpInput      = document.getElementById("hpInput");
+
+    const adminBtn      = document.getElementById("adminOpen");
+    const adminModal    = document.getElementById("adminModal");
+    const adminClose    = document.getElementById("adminClose");
+    const visitStatsEl  = document.getElementById("visitStats");
+    const postStatsEl   = document.getElementById("postStats");
+    const adminPostsEl  = document.getElementById("adminPosts");
+
+    // ADMIN ŞİFRE
+    const ADMIN_PASSWORD = "likeweusedto123";
+    let isAdmin = false;
+
+    // Koyu / açık renk kontrol
+    function isDark(hex) {
+      if (!hex) return false;
+      hex = hex.replace("#", "");
+      if (hex.length === 3) {
+        hex = hex.split("").map(c => c + c).join("");
+      }
+      const r = parseInt(hex.substr(0,2), 16);
+      const g = parseInt(hex.substr(2,2), 16);
+      const b = parseInt(hex.substr(4,2), 16);
+      const brightness = 0.299 * r + 0.587 * g + 0.114 * b;
+      return brightness < 150;
+    }
+
+    function applyTextColorForBackground(element, color) {
+      if (isDark(color)) {
+        element.style.color = "#f5f5f5";
+      } else {
+        element.style.color = "#000000";
+      }
+    }
+
+    // SAYFA AÇILINCA ZİYARETÇİ SAYACINI ARTTIR
+    function incrementVisitCount() {
+      const statsRef = db.collection("meta").doc("stats");
+      db.runTransaction(function (tx) {
+        return tx.get(statsRef).then(function (doc) {
+          const current = (doc.exists && doc.data().visits) ? doc.data().visits : 0;
+          tx.set(statsRef, { visits: current + 1 }, { merge: true });
+        });
+      }).catch(function (err) {
+        console.error("Visit counter error:", err);
+      });
+    }
+
+    incrementVisitCount();
+
+    // MODAL AÇ / KAPAT (SUBMIT)
+    openSubmit.addEventListener("click", () => {
+      submitModal.classList.add("show");
+    });
+
+    closeModal.addEventListener("click", () => {
+      submitModal.classList.remove("show");
+    });
+
+    submitModal.addEventListener("click", (e) => {
+      if (e.target === submitModal) {
+        submitModal.classList.remove("show");
+      }
+    });
+
+    // RENK PALETİ
+    const colors = [
+      "#ffffff","#bdbdbd","#757575","#000000",
+      "#ffb347","#ffff66","#f5deb3","#8b4513",
+      "#b0bec5","#607d8b","#bbdefb","#40c4ff",
+      "#7e57c2","#ba68c8","#9c27b0","#d1c4e9",
+      "#00c853","#4caf50","#7cb342","#c6ff00",
+      "#ff5252","#ff1744","#ff6f00","#ff9800"
+    ];
+
+    let selectedColor = "#000000";
+
+    colors.forEach(color => {
+      const swatch = document.createElement("div");
+      swatch.className = "color-swatch";
+      swatch.style.background = color;
+      swatch.addEventListener("click", () => {
+        selectedColor = color;
+        submitBody.style.background = color;
+        applyTextColorForBackground(submitBody, color);
+      });
+      paletteEl.appendChild(swatch);
+    });
+
+    applyTextColorForBackground(submitBody, selectedColor);
+
+    // FOTOĞRAF ÖNİZLEME
+    photoInput.addEventListener("change", () => {
+      const file = photoInput.files[0];
+      if (file) {
+        previewMini.src = URL.createObjectURL(file);
+        previewMini.style.display = "block";
+      } else {
+        previewMini.style.display = "none";
+      }
+    });
+
+    // ŞARKI LİNKİ BANNER / PLAYER
+    function createSongEmbedElement(url) {
+      const div = document.createElement("div");
+      div.className = "song-embed";
+      if (!url) return null;
+
+      const lower = url.toLowerCase();
+
+      // SPOTIFY
+      if (lower.includes("open.spotify.com")) {
+        const match = url.match(/open\.spotify\.com\/(?:intl-[a-z]{2}\/)?(track|album|playlist)\/([A-Za-z0-9]+)/i);
+        if (match && match[1] && match[2]) {
+          const type = match[1];
+          const id   = match[2];
+          const embedUrl = `https://open.spotify.com/embed/${type}/${id}`;
+          const iframe = document.createElement("iframe");
+          iframe.src = embedUrl;
+          iframe.width = "100%";
+          iframe.height = "80";
+          iframe.allow = "encrypted-media";
+          div.appendChild(iframe);
+          return div;
+        }
+      }
+
+      // YOUTUBE → thumbnail banner
+      if (lower.includes("youtube.com") || lower.includes("youtu.be")) {
+        let videoId = "";
+
+        const vMatch = url.match(/[?&]v=([^&#]+)/);
+        if (vMatch && vMatch[1]) videoId = vMatch[1];
+
+        const short = url.match(/youtu\.be\/([^?&#]+)/);
+        if (!videoId && short && short[1]) videoId = short[1];
+
+        if (videoId) {
+          const thumb = document.createElement("img");
+          thumb.src = `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`;
+          thumb.style.width = "100%";
+          thumb.style.border = "2px solid #000";
+          thumb.style.marginTop = "6px";
+          thumb.style.cursor = "pointer";
+
+          const link = document.createElement("a");
+          link.href = url;
+          link.target = "_blank";
+          link.appendChild(thumb);
+
+          div.appendChild(link);
+          return div;
+        }
+      }
+
+      // Diğer linkler → sade bir link
+      const a = document.createElement("a");
+      a.href = url;
+      a.target = "_blank";
+      a.textContent = "open song";
+      a.className = "song-link";
+      div.appendChild(a);
+
+      return div;
+    }
+
+    // 🌥️ CLOUDINARY'YE FOTOĞRAF YÜKLEME
+    async function uploadToCloudinary(file) {
+      if (!file) return null;
+
+      const url = `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`;
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("upload_preset", UPLOAD_PRESET);
+
+      const res = await fetch(url, {
+        method: "POST",
+        body: formData
+      });
+
+      if (!res.ok) {
+        console.error("Cloudinary upload error:", await res.text());
+        throw new Error("Cloudinary upload failed");
+      }
+
+      const data = await res.json();
+      return data.secure_url;
+    }
+
+    // POST GÖNDERME (SPAM KORUMALI)
+    sendBtn.addEventListener("click", async () => {
+      const name = toInput.value.trim();
+      const msg  = messageInput.value.trim();
+      const song = songInput.value.trim();
+      const file = photoInput.files[0];
+
+      // Honeypot: bot doldurursa iptal
+      const trap = hpInput.value;
+      if (trap) {
+        // Bot gibi görünüyor, sessizce iptal
+        return;
+      }
+
+      // Rate limit: 1 dakikada 1 post
+      const now = Date.now();
+      const last = parseInt(localStorage.getItem("lastPostTime") || "0", 10);
+      const MIN_INTERVAL = 60 * 1000; // 60 saniye
+      if (now - last < MIN_INTERVAL) {
+        alert("You are posting too quickly. Please wait a bit.");
+        return;
+      }
+
+      if (!name) {
+        alert("Lütfen bir isim gir.");
+        return;
+      }
+
+      if (!msg) {
+        alert("Message boş olamaz.");
+        return;
+      }
+
+      sendBtn.disabled = true;
+      sendBtn.textContent = "Uploading...";
+
+      let imageUrl = null;
+
+      try {
+        if (file) {
+          try {
+            imageUrl = await uploadToCloudinary(file);
+          } catch (uploadErr) {
+            console.error(uploadErr);
+            alert("Fotoğraf yüklenemedi, sadece mesaj kaydedilecek.");
+          }
+        }
+
+        sendBtn.textContent = "Saving...";
+
+        await db.collection("posts").add({
+          name,
+          msg,
+          song: song || null,
+          imageUrl: imageUrl || null,
+          color: selectedColor,
+          createdAt: Date.now()
+        });
+
+        localStorage.setItem("lastPostTime", Date.now().toString());
+
+        toInput.value = "";
+        messageInput.value = "";
+        songInput.value = "";
+        photoInput.value = "";
+        previewMini.style.display = "none";
+        hpInput.value = "";
+
+        sendBtn.textContent = "Submitted ✓";
+        setTimeout(() => {
+          sendBtn.textContent = "Submit your message";
+          sendBtn.disabled = false;
+        }, 1200);
+
+        submitModal.classList.remove("show");
+      } catch (err) {
+        console.error(err);
+        alert("Bir hata oluştu.");
+        sendBtn.disabled = false;
+        sendBtn.textContent = "Submit your message";
+      }
+    });
+
+    // ADMIN DELETE (karttan da, panelden de kullanılıyor)
+    async function deletePost(p) {
+      const pwd = prompt("Admin password:");
+      if (pwd !== ADMIN_PASSWORD) {
+        if (pwd !== null) alert("Wrong password.");
+        return;
+      }
+      try {
+        await db.collection("posts").doc(p.id).delete();
+      } catch (e) {
+        console.error(e);
+        alert("Silinirken hata oluştu.");
+      }
+    }
+
+    // ADMIN PANEL AÇ/KAPAT
+    adminBtn.addEventListener("click", async () => {
+      const pwd = prompt("Admin password:");
+      if (pwd !== ADMIN_PASSWORD) {
+        if (pwd !== null) alert("Wrong password.");
+        return;
+      }
+      isAdmin = true;
+      adminModal.classList.add("show");
+      await loadAdminData();
+    });
+
+    adminClose.addEventListener("click", () => {
+      adminModal.classList.remove("show");
+    });
+
+    adminModal.addEventListener("click", (e) => {
+      if (e.target === adminModal) {
+        adminModal.classList.remove("show");
+      }
+    });
+
+    async function loadAdminData() {
+      // Post sayısı
+      postStatsEl.textContent = "Total posts: " + allPosts.length;
+
+      // Ziyaretçi sayısı
+      try {
+        const statsDoc = await db.collection("meta").doc("stats").get();
+        const visits = (statsDoc.exists && statsDoc.data().visits) ? statsDoc.data().visits : 0;
+        visitStatsEl.textContent = "Total visits: " + visits;
+      } catch (e) {
+        console.error(e);
+        visitStatsEl.textContent = "Total visits: (error)";
+      }
+
+      // Son 20 post listesi
+      adminPostsEl.innerHTML = "";
+      allPosts.slice(0, 20).forEach(p => {
+        const item = document.createElement("div");
+        item.className = "admin-post-item";
+
+        const txt = document.createElement("div");
+        txt.className = "admin-post-text";
+        const shortMsg = p.msg && p.msg.length > 50 ? p.msg.slice(0, 50) + "..." : p.msg;
+        txt.textContent = (p.name || "(no name)") + " – " + shortMsg;
+
+        const del = document.createElement("button");
+        del.className = "admin-post-delete";
+        del.textContent = "Delete";
+        del.addEventListener("click", () => deletePost(p));
+
+        item.appendChild(txt);
+        item.appendChild(del);
+        adminPostsEl.appendChild(item);
+      });
+    }
+
+    // POSTLARI ÇEKME + SEARCH
+    let allPosts = [];
+    let currentFilter = "";
+
+    function renderPosts() {
+      postsGrid.innerHTML = "";
+      const filtered = allPosts.filter(p => {
+        if (!currentFilter) return true;
+        if (!p.name) return false;
+        return p.name.toLowerCase().includes(currentFilter);
+      });
+
+      filtered.forEach(p => {
+        const card = document.createElement("div");
+        card.className = "post-card";
+        const bgColor = p.color || "#ffffff";
+        card.style.background = bgColor;
+        card.style.color = isDark(bgColor) ? "#f5f5f5" : "#000000";
+
+        const header = document.createElement("div");
+        header.className = "post-header";
+        header.textContent = "ABC  To: " + p.name;
+
+        const body = document.createElement("div");
+        body.className = "post-body";
+
+        if (p.imageUrl) {
+          const img = document.createElement("img");
+          img.src = p.imageUrl;
+          img.className = "post-image";
+          body.appendChild(img);
+        }
+
+        const textP = document.createElement("p");
+        textP.textContent = p.msg;
+        body.appendChild(textP);
+
+        if (p.song) {
+          const embed = createSongEmbedElement(p.song);
+          if (embed) body.appendChild(embed);
+        }
+
+        const footer = document.createElement("div");
+        footer.className = "post-footer";
+        footer.innerHTML = "<span>Send</span><span>#likewusedto</span><span>Back</span>";
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "delete-btn";
+        delBtn.textContent = "✕";
+        delBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          deletePost(p);
+        });
+
+        card.appendChild(header);
+        card.appendChild(body);
+        card.appendChild(footer);
+        card.appendChild(delBtn);
+
+        postsGrid.appendChild(card);
+      });
+
+      // Admin panel açıksa ve post listesi değiştiyse güncelle
+      if (isAdmin && adminModal.classList.contains("show")) {
+        loadAdminData();
+      }
+    }
+
+    db.collection("posts")
+      .orderBy("createdAt", "desc")
+      .onSnapshot(snapshot => {
+        allPosts = [];
+        snapshot.forEach(doc => {
+          allPosts.push({ id: doc.id, ...doc.data() });
+        });
+        renderPosts();
+      });
+
+    searchInput.addEventListener("input", () => {
+      currentFilter = searchInput.value.trim().toLowerCase();
+      renderPosts();
+    });
+  </script>
+</body>
+</html>
